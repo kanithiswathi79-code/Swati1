@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Hospital Management System</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f4f6f9;
+}
+
+header{
+    background:#0077b6;
+    color:white;
+    padding:15px;
+    text-align:center;
+}
+
+.container{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+    padding:20px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 2px 5px rgba(0,0,0,0.2);
+}
+
+.card h2{
+    color:#0077b6;
+    margin-bottom:10px;
+}
+
+input,select{
+    width:100%;
+    padding:8px;
+    margin:5px 0;
+}
+
+button{
+    background:#0077b6;
+    color:white;
+    border:none;
+    padding:10px;
+    width:100%;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+button:hover{
+    background:#023e8a;
+}
+
+ul{
+    margin-top:10px;
+    list-style:none;
+}
+
+li{
+    padding:5px;
+    border-bottom:1px solid #ddd;
+}
+
+.dashboard{
+    display:flex;
+    justify-content:space-around;
+    flex-wrap:wrap;
+    margin:20px;
+}
+
+.stat{
+    background:white;
+    padding:20px;
+    width:180px;
+    text-align:center;
+    border-radius:10px;
+    box-shadow:0 2px 5px rgba(0,0,0,.2);
+}
+
+.stat h3{
+    color:#0077b6;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🏥 Smart Hospital Management System</h1>
+</header>
+
+<div class="dashboard">
+    <div class="stat">
+        <h3 id="doctorCount">0</h3>
+        <p>Doctors</p>
+    </div>
+
+    <div class="stat">
+        <h3 id="patientCount">0</h3>
+        <p>Patients</p>
+    </div>
+
+    <div class="stat">
+        <h3 id="appointmentCount">0</h3>
+        <p>Appointments</p>
+    </div>
+
+    <div class="stat">
+        <h3 id="billingTotal">₹0</h3>
+        <p>Total Billing</p>
+    </div>
+</div>
+
+<div class="container">
+
+<!-- Doctors Module -->
+<div class="card">
+<h2>👨‍⚕️ Doctors</h2>
+
+<input type="text" id="doctorName" placeholder="Doctor Name">
+
+<button onclick="addDoctor()">Add Doctor</button>
+
+<ul id="doctorList"></ul>
+</div>
+
+<!-- Patients Module -->
+<div class="card">
+<h2>🧑 Patients</h2>
+
+<input type="text" id="patientName" placeholder="Patient Name">
+
+<button onclick="addPatient()">Add Patient</button>
+
+<ul id="patientList"></ul>
+</div>
+
+<!-- Appointments Module -->
+<div class="card">
+<h2>📅 Appointments</h2>
+
+<input type="text" id="appointmentPatient" placeholder="Patient Name">
+
+<input type="text" id="appointmentDoctor" placeholder="Doctor Name">
+
+<button onclick="bookAppointment()">Book Appointment</button>
+
+<ul id="appointmentList"></ul>
+</div>
+
+<!-- Billing Module -->
+<div class="card">
+<h2>💳 Billing</h2>
+
+<input type="text" id="billPatient" placeholder="Patient Name">
+
+<input type="number" id="billAmount" placeholder="Amount">
+
+<button onclick="generateBill()">Generate Bill</button>
+
+<ul id="billingList"></ul>
+</div>
+
+<!-- Pharmacy Module -->
+<div class="card">
+<h2>💊 Pharmacy</h2>
+
+<input type="text" id="medicineName" placeholder="Medicine Name">
+
+<button onclick="addMedicine()">Add Medicine</button>
+
+<ul id="medicineList"></ul>
+</div>
+
+<!-- Admin Module -->
+<div class="card">
+<h2>⚙️ Admin</h2>
+
+<p><strong>System Overview</strong></p>
+<br>
+
+<p>Total Doctors: <span id="adminDoctors">0</span></p>
+<p>Total Patients: <span id="adminPatients">0</span></p>
+<p>Total Appointments: <span id="adminAppointments">0</span></p>
+
+</div>
+
+</div>
+
+<script>
+
+let doctors=0;
+let patients=0;
+let appointments=0;
+let totalBilling=0;
+
+function updateDashboard(){
+    document.getElementById("doctorCount").innerText=doctors;
+    document.getElementById("patientCount").innerText=patients;
+    document.getElementById("appointmentCount").innerText=appointments;
+    document.getElementById("billingTotal").innerText="₹"+totalBilling;
+
+    document.getElementById("adminDoctors").innerText=doctors;
+    document.getElementById("adminPatients").innerText=patients;
+    document.getElementById("adminAppointments").innerText=appointments;
+}
+
+function addDoctor(){
+    let name=document.getElementById("doctorName").value;
+
+    if(name==="") return;
+
+    let li=document.createElement("li");
+    li.innerText=name;
+
+    document.getElementById("doctorList").appendChild(li);
+
+    doctors++;
+    updateDashboard();
+
+    document.getElementById("doctorName").value="";
+}
+
+function addPatient(){
+    let name=document.getElementById("patientName").value;
+
+    if(name==="") return;
+
+    let li=document.createElement("li");
+    li.innerText=name;
+
+    document.getElementById("patientList").appendChild(li);
+
+    patients++;
+    updateDashboard();
+
+    document.getElementById("patientName").value="";
+}
+
+function bookAppointment(){
+
+    let patient=document.getElementById("appointmentPatient").value;
+    let doctor=document.getElementById("appointmentDoctor").value;
+
+    if(patient==="" || doctor==="") return;
+
+    let li=document.createElement("li");
+    li.innerText=patient+" → "+doctor;
+
+    document.getElementById("appointmentList").appendChild(li);
+
+    appointments++;
+    updateDashboard();
+
+    document.getElementById("appointmentPatient").value="";
+    document.getElementById("appointmentDoctor").value="";
+}
+
+function generateBill(){
+
+    let patient=document.getElementById("billPatient").value;
+    let amount=parseInt(document.getElementById("billAmount").value);
+
+    if(patient==="" || isNaN(amount)) return;
+
+    let li=document.createElement("li");
+    li.innerText=patient+" : ₹"+amount;
+
+    document.getElementById("billingList").appendChild(li);
+
+    totalBilling+=amount;
+    updateDashboard();
+
+    document.getElementById("billPatient").value="";
+    document.getElementById("billAmount").value="";
+}
+
+function addMedicine(){
+
+    let medicine=document.getElementById("medicineName").value;
+
+    if(medicine==="") return;
+
+    let li=document.createElement("li");
+    li.innerText=medicine;
+
+    document.getElementById("medicineList").appendChild(li);
+
+    document.getElementById("medicineName").value="";
+}
+
+updateDashboard();
+
+</script>
+
+</body>
+</html>
